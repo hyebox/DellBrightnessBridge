@@ -5,7 +5,7 @@
 
 **Dell Inspiron 7790 AIO — Windows brightness slider to physical backlight bridge**
 
-DellBrightnessBridge is a Windows background service prototype for Dell Inspiron 7790 AIO systems where the Windows brightness slider does not directly control the panel backlight, but the internal Dell controller can be reached through its serial interface.
+DellBrightnessBridge is a Windows background service for Dell Inspiron 7790 AIO systems where the Windows brightness slider does not directly control the panel backlight, but the internal Dell controller can be reached through its serial interface.
 
 ## Features
 
@@ -16,6 +16,14 @@ DellBrightnessBridge is a Windows background service prototype for Dell Inspiron
 - Reads the controller's brightness back and logs the result to the Windows Application event log.
 - Includes `.cmd` installation and removal scripts; no PowerShell interaction is required from the user.
 - Builds a self-contained Windows x64 executable through GitHub Actions.
+
+## Real-world verification
+
+<badge>Verified working on target machine</badge>
+
+The repository owner has confirmed that, on the Dell Inspiron 7790 AIO used for development, installing the service and then **restarting Windows** restores full brightness-slider control of the physical screen backlight. After the restart, brightness adjustment works as expected.
+
+**Important installation note: restart Windows after installing the service.** The successful end-to-end slider-to-backlight behavior has been confirmed on the tested machine. Results on other Dell models or Windows builds may differ.
 
 ## Verified hardware protocol
 
@@ -35,14 +43,6 @@ Tested on the target Dell Inspiron 7790 AIO:
 
 The controller returned 18% during a read test and successfully accepted a command setting the backlight to 50%.
 
-## Important status / limitation
-
-**The UART command path is hardware-verified; automatic Windows-slider detection is not yet confirmed on every Windows build.**
-
-This first integration version uses the WMI brightness event and WMI polling. Some systems may change the Windows slider without emitting `WmiMonitorBrightnessEvent`, and `WmiMonitorBrightness.CurrentBrightness` may be stale or fixed at zero. If neither WMI source changes when the slider moves, this service will not know the requested percentage. A different Windows brightness notification/integration method will then be required.
-
-A successful service start alone does not prove slider-to-backlight synchronization. Check the Application log for `DellBrightnessBridge` entries.
-
 ## Download a build
 
 1. Open the repository's **Actions** tab.
@@ -57,7 +57,8 @@ The artifact contains `DellBrightnessBridge.exe`, `Install.cmd`, `Uninstall.cmd`
 1. Extract the downloaded ZIP to a permanent folder, for example `C:\\Program Files\\DellBrightnessBridge`.
 2. Right-click `Install.cmd` and choose **Run as administrator**.
 3. Extract/move the folder to its final location before installing; the service runs the EXE from that folder.
-4. Move the Windows brightness slider and inspect **Event Viewer → Windows Logs → Application** for `DellBrightnessBridge` entries.
+4. **Restart Windows.**
+5. After restart, move the Windows brightness slider to confirm that the physical backlight follows it.
 
 To remove the service, run `Uninstall.cmd` as administrator, then delete the folder.
 
@@ -68,7 +69,7 @@ Close any serial terminal using COM5 before starting the service. The service op
 Requires .NET 8 SDK on Windows:
 
 ```cmd
-dotnet publish src\DellBrightnessBridge\DellBrightnessBridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o artifacts\DellBrightnessBridge
+dotnet publish src\\DellBrightnessBridge\\DellBrightnessBridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o artifacts\\DellBrightnessBridge
 ```
 
 ## Safety scope
